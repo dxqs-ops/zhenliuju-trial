@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>枕流居 · 封箱戏（试玩轨）</title>
+<style>
+:root{--bg:#14110d;--ink:#e8dfc8;--dim:#9c8e70;--line:#6b5a3e;--gold:#c9a96a;--red:#b4614e;--blue:#6f8b9c;--green:#8aa477}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"WenQuanYi Micro Hei",sans-serif}
+body{padding:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left))}
+#app{max-width:720px;margin:0 auto}
+.card{border:1px solid var(--line);background:#1a1712;padding:14px;margin-bottom:10px}
+.sec-t{font-size:13px;letter-spacing:.22em;color:var(--gold);margin:2px 0 10px}
+.btn{display:block;width:100%;padding:10px;margin:7px 0;background:#241f17;border:1px solid var(--line);color:var(--ink);font:inherit;font-size:13px;letter-spacing:.08em;cursor:pointer}
+.btn.ghost{background:transparent}.btn.primary{border-color:var(--gold);color:var(--gold)}
+.btn:disabled{opacity:.42;cursor:default}
+.row{display:flex;gap:8px}.row>.btn{flex:1;width:auto}
+input{width:100%;padding:10px;background:#100e0a;border:1px solid var(--line);color:var(--ink);font:inherit;font-size:15px;letter-spacing:.1em;margin:6px 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--dim);letter-spacing:.08em;margin-bottom:8px;flex-wrap:wrap}
+.top b{color:var(--gold);font-weight:normal}
+.badge{border:1px solid var(--red);color:var(--red);padding:2px 7px;letter-spacing:.1em}
+.mini{border:1px dashed var(--line);padding:2px 7px;cursor:pointer}
+.hr{border-top:1px dashed var(--line);margin:10px 0}
+.status{font-size:11px;color:var(--dim);line-height:1.7}
+.bars{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.bar{flex:1;min-width:120px;font-size:11px;color:var(--dim)}
+.bar .track{height:6px;background:#0d0b08;margin-top:3px;border:1px solid var(--line)}
+.bar .fill{height:100%;background:var(--green)}
+.attrs{font-size:11px;color:var(--ink);line-height:1.9;margin-top:6px;border-top:1px dashed var(--line);padding-top:6px}
+.attrs span{display:inline-block;min-width:78px;color:var(--dim)}
+.attrs b{font-weight:normal;color:var(--gold)}
+.scene{font-size:14px;line-height:1.9;border-left:3px solid var(--gold);padding-left:10px;margin:8px 0;color:#d8ccb0}
+.sites{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}
+.site{border:1px solid var(--line);background:#100e0a;padding:9px;font-size:12px;line-height:1.6;cursor:pointer}
+.site small{display:block;color:var(--dim);font-size:10px;margin-top:3px}
+.site.on{border-color:var(--gold);color:var(--gold)}
+.site.done{opacity:.55;cursor:default}
+.clue{font-size:11px;line-height:1.8;border-bottom:1px dashed var(--line);padding:4px 0}
+.clue .cid{color:var(--gold);letter-spacing:.08em}
+.clue .st{color:var(--green)}
+.clue.private{border-left:2px solid var(--blue);padding-left:7px}
+.clue.private .cid{color:var(--blue)}
+.log{font-size:11px;line-height:1.8;color:var(--dim);max-height:150px;overflow:auto}
+.log b{color:var(--ink);font-weight:normal}
+.roomcode{font-size:26px;letter-spacing:.3em;color:var(--gold);text-align:center;margin:8px 0}
+.roomstat{font-size:12px;text-align:center;line-height:1.7}
+.roomstat.ok{color:var(--green)}.roomstat.warn{color:var(--red)}
+.note{font-size:11px;color:var(--dim);line-height:1.7;margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
+.copybox{width:100%;min-height:62px;background:#100e0a;border:1px dashed var(--line);color:var(--dim);font:11px/1.6 monospace;padding:8px;word-break:break-all}
+#cine{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,#241d14,#0b0907 75%);z-index:40;display:none;align-items:center;justify-content:center;text-align:center;padding:24px}
+#cine.on{display:flex}
+#cine .box{max-width:520px;animation:fade 1s ease both}
+#cine h2{font-size:21px;letter-spacing:.3em;color:var(--gold);font-weight:normal}
+#cine p{font-size:13px;line-height:2;color:#d8ccb0}
+#cine small{font-size:11px;color:var(--dim)}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#dice{position:fixed;inset:0;background:#0b0907ee;z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column}
+#dice.on{display:flex}
+#dice canvas{width:300px;height:210px;touch-action:none}
+#dice .rr{font-size:15px;color:var(--gold);letter-spacing:.12em;margin-top:6px}
+#dice .skip{font-size:11px;color:var(--dim);margin-top:14px;border:1px dashed var(--line);padding:5px 14px}
+#book{position:fixed;top:0;right:0;width:min(86vw,340px);height:100%;background:#17140f;border-left:1px solid var(--gold);z-index:30;transform:translateX(101%);transition:transform .25s;overflow:auto;padding:14px}
+#book.on{transform:none}
+#book h3{font-size:12px;letter-spacing:.2em;color:var(--gold);font-weight:normal}
+#book .k{font-size:11px;color:var(--dim);line-height:1.9;border-bottom:1px dashed var(--line);padding:5px 0}
+#book .k b{color:var(--ink);font-weight:normal}
+@media (orientation:portrait){.sites{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top">
+    <span><b>枕流居 · 封箱戏</b>　民国二十四年秋 · 浙西山乡</span>
+    <span id="degrade" class="badge">叙事降级 · 预设安全文本</span>
+    <span id="mute" class="mini">音 · 开</span>
+    <span id="bookbtn" class="mini">记录本</span>
+    <span id="cinetoggle" class="mini">过场 · 开</span>
+    <span id="speed" class="mini">骰速 · 正常</span>
+  </div>
+  <div id="stage"></div>
+</div>
+<div id="book">
+  <h3>随身记录本（本地自动记录）</h3>
+  <div class="note">只有自己可知的线索按席位显示；转述记录只留本机，不进中转载荷。</div>
+  <div id="bookbody"></div>
+  <button class="btn ghost" onclick="document.getElementById('book').classList.remove('on')">合上</button>
+</div>
+<div id="cine"><div class="box"><small>点任意处跳过</small><h2 id="ct"></h2><p id="cp"></p></div></div>
+<div id="dice"><canvas id="dc" width="600" height="420"></canvas><div class="rr" id="drr"></div><div class="skip">点此处跳过</div></div>
+
+<script>
+/* ============================================================
+   枕流居 · 封箱戏 —— 试玩轨单文件（Vercel 静态托管）
+   联机：公共 MQTT over WSS + 6 位房号 + 随机命名空间前缀；接力码兜底
+   轮值权威：同一轮只有持主导权那台跑规则引擎、生成骰值并先落
+             save.dice_results，再广播「结算结果 + revision + sequence
+             + event_id + 载荷哈希」；另一台只读应用。
+   AI 只做叙事层：未注入凭据时界面标「叙事降级」，走预设安全文本。
+   ============================================================ */
+'use strict';
+const VER='zljsq/9f3c7a2e/r/';            // 随机命名空间前缀，避免公共频道相撞
+const BROKERS=['wss://broker-cn.emqx.io:8084/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const SAFE_TEXT='（预设安全文本）雾从天井漫过更鼓棚，纸灯仍按旧例多出一盏。两人各记下一笔，等下一轮更鼓正点再合看。';
+const STATE_ORDER=['未发现','已发现','已分析','已交叉验证','已解释','已失效'];
+
+/* ---- 冻结内容层（v2.3 2.2 / 3.3 / 9.1，只读常量，不新增编号） ---- */
+const SCENES={SC01:'轿厅',SC02:'前院（天井／更鼓棚）',SC03:'东厢客舍',SC04:'西厢账房（契匣）',SC05:'戏台',SC06:'箱房',SC07:'井台灶间',SC08:'后山旧坟坡',SC09:'祠堂偏厅（谱阁）',SC10:'契房',SC11:'山门送客亭',SC12:'封账廊'};
+const CLUES={
+ L012:['轿厅留灯簿','双人','无','重开封箱戏首夜，有客未登记'],
+ L047:['夹弄位置草图','双人','无','CH2 备用通道'],
+ L061:['契尾裁痕','双人','无','房契曾被裁为两半'],
+ L078:['循环簿顶名页','双人','无','「住客两名」为补记'],
+ L105:['箱房走位绳痕','双人','L061','戏箱按固定走位被拖过台板'],
+ L151:['封箱夜原始流水','双人','L105,L078','时刻、路线与送人全貌'],
+ L152:['族谱「早殇」页','双人','L201,L231','两名 PC 各承一房'],
+ L153:['县署卷尾残押','双人','L151','顶名立押的另半与旧案定性'],
+ L201:['顶名押记拓片','仅 PC-A','无','温九龄先人所顶之名'],
+ L231:['契尾花押半枚','仅 PC-B','无','许砚舟一房旧押'],
+ L261:['同灯签押页','双人','L152','结局凭证'],
+ L291:['宿帖','双人','无','抵扣一次节点失败'],
+ L292:['灯油钱','双人','无','抵扣一次查阅位代价'],
+ L293:['时隙','双人','无','抵扣一次时隙代价']
+};
+const CHAPTERS=[
+ {ch:'CH0',name:'落店',sc:['SC01','SC02'],t:'T01–T09',intro:'轿厅的留灯簿摊在灯下，更鼓棚的鼓点比册上慢了半刻。',sites:[
+  ['SC01','翻留灯簿','感知·常规','L012'],['SC02','数更鼓点','智力·常规','L012'],['SC01','问掌灯旧例','意志·常规','L291'],['SC02','看天井纸灯','感知·困难','L292']]},
+ {ch:'CH1',name:'循簿',sc:['SC03','SC04'],t:'T10–T24',intro:'东厢客舍与西厢账房各有一册，两本册子对不上同一夜。',sites:[
+  ['SC03','查循环簿','感知·常规','L078'],['SC04','验契匣裁痕','智力·困难','L061'],['SC03','东厢专属行动','感知·常规','L201'],['SC04','点账房灯','智力·常规','L292']]},
+ {ch:'CH2',name:'戏箱与夹弄',sc:['SC05','SC06','SC10'],t:'T25–T44',intro:'夜半戏台自响：箱房里的戏箱按旧走位被绳机拖过台板。',sites:[
+  ['SC06','量走位绳痕','感知·常规','L105'],['SC05','听台板响','感知·困难','L105'],['SC04','找夹弄草图','智力·常规','L047'],['SC10','对契匣启闭流水','智力·常规','L293']]},
+ {ch:'CH3',name:'后山更鼓',sc:['SC07','SC08'],t:'T45–T64',intro:'上坡要纸灯加更鼓正点；一人守井台，一人上旧坟坡。',sites:[
+  ['SC07','灯课核盏数','感知·常规','L151'],['SC08','坡上原始流水','智力·困难','L151'],['SC07','记错点更鼓','意志·常规','L293'],['SC08','核护院巡夜表','感知·困难','L292']]},
+ {ch:'CH4',name:'谱阁与契尾',sc:['SC09','SC10'],t:'T65–T84',intro:'谱页与契尾分居两处，夹弄与晒台便门各通一头。',sites:[
+  ['SC09','谱页互证','智力·困难','L152'],['SC10','卷尾残押','感知·困难','L153'],['SC10','契房专属行动','感知·常规','L231'],['SC09','偏厅签押旧例','意志·常规','L261']]},
+ {ch:'CH5',name:'封账或送客',sc:['SC11','SC12'],t:'T85–T99',intro:'山门送客亭与封账廊只隔一道更鼓；这一夜要落定。',sites:[
+  ['SC11','同灯签押','意志·常规','L261'],['SC12','封账核册','智力·常规','L153'],['SC11','问送客旧路','感知·常规','L151'],['SC12','收纸灯','感知·常规','L293']]}
+];
+
+/* ---- 本地权威快照（单设备一份；房间模式由主导方推进） ---- */
+let S=null,MODE='local',ROOM={code:'',me:0,ws:null,cid:'',on:false,open:false,peer:false,buf:[],ops:{},ping:null,retry:0,status:'',err:'',lastCode:''};
+let ROLLING=false,CINE={active:false,on:true},FAST=false,MUTED=false,BOOK=false;
+const K='zljsq_trial_v1';
+
+function newState(names){
+ const st={
+  names:names||['许砚舟','温九龄'], seq:0, revision:0, turn:0,
+  p:[{id:'PC-A',name:(names||['许砚舟','温九龄'])[0],attr:{力量:45,敏捷:55,体质:50,智力:75,感知:65,意志:55},hp:10,wil:10,dead_state:'在簿',sc:'SC01',res:{灯油:2,纸灯:1,锚桩绳:1,戏箱钥匙:0,便携灯:1,契尾锦囊:1}},
+     {id:'PC-B',name:(names||['许砚舟','温九龄'])[1],attr:{力量:50,敏捷:60,体质:55,智力:65,感知:70,意志:60},hp:10,wil:10,dead_state:'在簿',sc:'SC01',res:{灯油:2,纸灯:1,锚桩绳:1,戏箱钥匙:0,便携灯:1,契尾锦囊:1}}],
+  rel:{信任:50,依赖:50,怀疑:20,共鸣:40},
+  plot:{ch:'CH0',t:'T01',drum_beat:3,paper_lamp:1,serious_fail_streak:0,ending_lock:''},
+  clue:{}, save:{dice_results:[],choices:[],items_and_clues:[]},
+  ver:{txn_log:[],idem_log:{}}, sync:{decision:{}},
+  picks:{}, relay:[], notice:'', ended:false
+ };
+ for(const k in CLUES)st.clue[k]={state:'未发现',visible_to:CLUES[k][1]};
+ return st;
+}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function load(){try{const s=localStorage.getItem(K);if(s)return JSON.parse(s)}catch(e){}return null}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function chapter(){return CHAPTERS.find(c=>c.ch===S.plot.ch)||CHAPTERS[0]}
+function seat(){return MODE==='room'?ROOM.me:S.turn}
+function lead(){return S.seq%2}                      // 轮值权威：本轮主导席位
+function sideOf(i){return i===0?'PC-A':'PC-B'}
+
+/* ---- 规则引擎（D100 五档，6.1 逐字；仅主导方调用） ---- */
+function sPrime(S,diff){return diff==='困难'?Math.floor(S/2):diff==='极难'?Math.floor(S/5):S}
+function failBand(sp){return sp<50?[96,100]:[100,100]}
+function classify(r,S,diff){
+ const sp=sPrime(S,diff),b=failBand(sp);
+ if(r===1)return '大成功';
+ if(r>=b[0]&&r<=b[1])return '严重失败';              /* 待确认口径：严重失败带优先，保证互斥完备 */
+ if(r>1&&r<=sp)return '成功';
+ if(r>sp&&r<=sp+20)return '部分成功';
+ if(r>sp+20)return '失败';
+ throw new Error('五档未完备');
+}
+function hsh(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return ('0000000'+h.toString(16)).slice(-8)}
+function evId(){return 'EV_'+S.seq+'_'+hsh(S.names.join('|')+S.seq)}
+
+/* 私密线索与转述记录一律不进任何中转载荷 */
+function stripPrivate(o){
+ const s=JSON.parse(JSON.stringify(o));
+ if(s.clue){for(const k of ['L201','L231'])delete s.clue[k]}
+ delete s.relay;delete s.private;delete s.transcript;
+ if(s.save&&s.save.items_and_clues)s.save.items_and_clues=s.save.items_and_clues.filter(x=>!x.private);
+ if(s.log)s.log=String(s.log).replace(/L201|L231|转述记录/g,'（已略）');
+ return s;
+}
+function pub(op){return stripPrivate(op)}
+
+/* ---- 骰子：主导方生成 → 先落 save.dice_results → 再进判定与广播 ---- */
+function rollAndCommit(picks,isLead){
+ if(!isLead)return null;                             // 另一台只读应用，不重算骰子
+ const ev=evId(),t=Math.floor(Math.random()*10),o=Math.floor(Math.random()*10),tens=t*10;
+ const r=(tens===0&&o===0)?100:tens+o;               // 00+0 读作 100
+ const first=picks[lead()],site=chapter().sites[first]||chapter().sites[0];
+ const [attr,diff]=site[2].split('·');
+ const base=S.p[lead()].attr[attr]||60,sp=sPrime(base,diff);
+ let bonus=0,penalty=0;
+ if(picks[0]===picks[1])bonus=1;                    // 合作检定：选同一处，协助方成功给 +1 奖励骰
+ let tensUse=tens;
+ if(bonus){const ex=Math.floor(Math.random()*10)*10;tensUse=Math.min(tens,ex)}
+ if(penalty){const ex=Math.floor(Math.random()*10)*10;tensUse=Math.max(tens,ex)}
+ const rr=(tensUse===0&&o===0)?100:tensUse+o;
+ const tier=classify(rr,base,diff);
+ const rec={event_id:ev,'骰值':rr,'档位':tier,"S'":sp,'修正项':{难度:diff,奖励骰:bonus,惩罚骰:penalty}};
+ S.save.dice_results.push(rec);                      // 先落库
+ const res={tier:tier,rr:rr,ev:ev,by:lead(),picks:picks,bonus:bonus};
+ applySettlement(res);
+ S.revision++;S.seq++;
+ const op={k:'op',code:hsh(JSON.stringify(pub(res))),seq:S.seq,revision:S.revision,
+           event_id:ev,'载荷哈希':hsh(ev+'|'+S.seq),res:pub(res),dice:rec,snapshot:pubSnapshot()};
+ ROOM.ops[S.seq]=op;
+ verLog(ev,op['载荷哈希']);
+ return op;
+}
+function pubSnapshot(){
+ const s=JSON.parse(JSON.stringify({plot:S.plot,rel:S.rel,revision:S.revision,seq:S.seq,
+   p:S.p.map(x=>({hp:x.hp,wil:x.wil,dead_state:x.dead_state,sc:x.sc})),
+   clue:{},save:{choices:S.save.choices.slice(-8),items_and_clues:S.save.items_and_clues.slice(-8)}}));
+ for(const k in S.clue)if(S.clue[k].visible_to==='双人')s.clue[k]={state:S.clue[k].state};
+ return stripPrivate(s);
+}
+function verLog(ev,ph){S.ver.txn_log.push({时间戳:Date.now(),sequence:S.seq,event_id:ev,'载荷哈希':ph,write_sources:['6.1 结算 → 9.2 事务提交']})}
+
+function applySettlement(res){
+ const tier=res.tier,site=chapter().sites[res.picks[res.by]]||chapter().sites[0],cid=site[3];
+ const rank={'大成功':4,'成功':3,'部分成功':2,'失败':1,'严重失败':0}[tier];
+ if(rank>=2){
+  const c=S.clue[cid];
+  if(c&&c.state!=='已失效'){
+   const i=STATE_ORDER.indexOf(c.state);
+   if(i<STATE_ORDER.indexOf('已解释'))c.state=STATE_ORDER[Math.min(i+1,4)];
+   S.plot.serious_fail_streak=0;
+   if(res.bonus)S.rel.共鸣=Math.min(100,S.rel.共鸣+2);
+  }
+ }else{
+  S.plot.serious_fail_streak++;
+  S.p[res.by].wil=Math.max(0,S.p[res.by].wil-1);
+  if(tier==='严重失败')S.plot.drum_beat=(S.plot.drum_beat%5)+1;   // 危险预兆：更鼓错点
+ }
+ S.save.choices.push({seq:S.seq,by:sideOf(res.by),site:site[1],tier:tier,rr:res.rr,event_id:res.ev,'敌人行动':[]});
+ S.save.items_and_clues.push({seq:S.seq,clue:cid,tier:tier,private:false});
+ S.notice=res.by===seat()||MODE!=='room'?`第 ${S.seq} 轮 · ${tier} · ${site[1]}`:'';
+ judgeEnding();
+ advance();
+ save();
+}
+function advance(){
+ const c=chapter(),idx=CHAPTERS.indexOf(c);
+ const done=c.sites.filter(s=>S.clue[s[3]].state!=='未发现').length;
+ if((S.seq-idx*4)>=4||done>=3){
+  if(idx<CHAPTERS.length-1){S.plot.ch=CHAPTERS[idx+1].ch;S.plot.t=CHAPTERS[idx+1].t.split('–')[0];queueCine('幕·'+CHAPTERS[idx+1].name,'第 '+(idx+2)+' 幕 · '+CHAPTERS[idx+1].name,CHAPTERS[idx+1].intro);}
+ }
+ S.p[0].sc=chapter().sc[0];S.p[1].sc=chapter().sc[chapter().sc.length-1];
+}
+function judgeEnding(){
+ const c=k=>S.clue[k]?S.clue[k].state:'未发现',ex=k=>c(k)==='已解释';
+ if(S.plot.ending_lock)return;
+ if(ex('L151')&&ex('L152')&&ex('L153')&&ex('L201')&&ex('L231')&&S.rel.共鸣>=80&&S.rel.信任>=70)S.plot.ending_lock='E5';
+ else if(ex('L152')&&ex('L153')&&ex('L261'))S.plot.ending_lock='E1';
+ else if(!ex('L152')&&ex('L261'))S.plot.ending_lock='E2';
+ else if((ex('L201')||ex('L231'))&&S.rel.依赖<=20)S.plot.ending_lock='E3';
+ // E4 无条件兜底：T99 失败/同步破裂时完整收束，不出现「无法继续」
+ if(!S.plot.ending_lock&&S.plot.ch==='CH5'&&S.seq>=CHAPTERS.length*4)S.plot.ending_lock='E4';
+ if(S.plot.ending_lock){S.ended=true;queueCine('终局',S.plot.ending_lock,endingText(S.plot.ending_lock))}
+}
+function endingText(e){return ({E1:'同灯签押，两房各归其位；祠堂偏厅的谱页与契尾终于对上。',E2:'册上仍缺一页，两人各自下山，枕流居照旧开门迎客。',E3:'一人留在坡上，一人出了山门；那半枚花押始终没有合拢。',E4:'更鼓收了最后一响，封账廊落锁。故事给出一个完整收束，不出现无法继续。',E5:'钟声与更鼓同点，两名来客把二十年前那一夜的路线、时刻与送人全貌合在一处。'})[e]||SAFE_TEXT}
+
+/* ---- 记录本（自动记录关键事项，只有自己可知的线索按席位显示） ---- */
+function renderBook(){
+ const me=seat(),vis=k=>{const v=S.clue[k].visible_to;return v==='双人'||v==='仅 '+sideOf(me)};
+ let h='<h3>关键线索</h3>';
+ for(const k in S.clue)if(vis(k)&&S.clue[k].state!=='未发现'){
+  h+=`<div class="k"><b>${k}</b> ${CLUES[k][0]} · <span class="st">${S.clue[k].state}</span>${S.clue[k].visible_to!=='双人'?' · 仅本机':''}<br>真实含义：${CLUES[k][3]}</div>`}
+ h+='<h3 style="margin-top:12px">关键事项</h3>';
+ for(const x of S.save.choices.slice(-14))h+=`<div class="k">第 ${x.seq} 轮 · ${esc(x.site||'')} · ${x.tier}</div>`;
+ for(const x of (S.relay||[]))h+=`<div class="k">（本机转述记录）${esc(x)}</div>`;
+ h+='<div class="note">记录落 save.choices／save.items_and_clues／ver.txn_log；不回写角色卡，不进中转载荷。</div>';
+ document.getElementById('bookbody').innerHTML=h;
+}
+document.getElementById('bookbtn').onclick=()=>{BOOK=!BOOK;document.getElementById('book').classList.toggle('on',BOOK);if(BOOK&&S)renderBook()};
+
+/* ---- 过场（表现层，不写状态） ---- */
+let cineQ=[];
+function queueCine(tag,t,p){if(!CINE.on)return;cineQ.push([tag,t,p]);if(!CINE.active)playCine()}
+function playCine(){
+ if(!cineQ.length){CINE.active=false;document.getElementById('cine').classList.remove('on');return}
+ CINE.active=true;const [tag,t,p]=cineQ.shift();
+ document.getElementById('ct').textContent=t;document.getElementById('cp').textContent=p;
+ document.getElementById('cine').classList.add('on');
+ setTimeout(()=>{document.getElementById('cine').classList.remove('on');CINE.active=false;setTimeout(playCine,180)},FAST?1200:2900);
+}
+document.getElementById('cine').onclick=()=>{document.getElementById('cine').classList.remove('on');CINE.active=false;setTimeout(playCine,100)};
+document.getElementById('cinetoggle').onclick=e=>{CINE.on=!CINE.on;e.target.textContent='过场 · '+(CINE.on?'开':'关');if(!CINE.on){cineQ=[];document.getElementById('cine').classList.remove('on');CINE.active=false}};
+document.getElementById('speed').onclick=e=>{FAST=!FAST;e.target.textContent='骰速 · '+(FAST?'极速':'正常')};
+
+/* ---- 氛围音（内联合成占位；真实气氛音乐资源未产出） ---- */
+let AC=null;
+function beep(f,d){if(MUTED)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.05,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+document.getElementById('mute').onclick=e=>{MUTED=!MUTED;e.target.textContent='音 · '+(MUTED?'关':'开');if(!MUTED)beep(196,.4)};
+
+/* ---- 3D 骰子演出（只读 save.dice_results；无落库记录不生成骰点） ---- */
+const D=document.getElementById('dc'),DX=D.getContext('2d');
+let diceTimer=null;
+/* d10：12 顶点 / 10 风筝面；旋转矩阵 + 透视投影 + 背面剔除 + 深度排序 + 法向光照 */
+const V=[];for(let i=0;i<5;i++){const a=i*2*Math.PI/5;V.push([Math.cos(a),Math.sin(a),.52]);V.push([Math.cos(a+.628)*1.32,Math.sin(a+.628)*1.32,0])}
+V.push([0,0,1.15],[0,0,-1.15]);
+const FACES=[];for(let i=0;i<5;i++){const j=(i+1)%5;FACES.push([10,2*i,2*j,11]);FACES.push([11,2*j+1,2*i+1,10])}
+/* 面序号 → 骰面数字：十位骰 00/10/.../90，个位骰 0–9 */
+function rotM(a,b,c){const [A,B,C]=[a,b,c],c1=Math.cos(A),s1=Math.sin(A),c2=Math.cos(B),s2=Math.sin(B),c3=Math.cos(C),s3=Math.sin(C);
+ return [[c2*c3,-c2*s3,s2],[s1*s2*c3+c1*s3,-s1*s2*s3+c1*c3,-s1*c2],[ -c1*s2*c3+s1*s3,c1*s2*s3+s1*c3,c1*c2]]}
+function mv(m,v){return [m[0][0]*v[0]+m[0][1]*v[1]+m[0][2]*v[2],m[1][0]*v[0]+m[1][1]*v[1]+m[1][2]*v[2],m[2][0]*v[0]+m[2][1]*v[1]+m[2][2]*v[2]]}
+function drawDie(cx,cy,scale,ang,label){
+ const m=rotM(ang[0],ang[1],ang[2]),f=430,pj=V.map(v=>{const q=mv(m,v),z=q[2]+4.2;return [cx+q[0]*scale*f/z,cy+q[1]*scale*f/z,z]});
+ const polys=FACES.map((fi,i)=>{const a=pj[fi[0]],b=pj[fi[1]],c=pj[fi[2]],d=pj[fi[3]];
+  const nz=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+  return {fi,i,p:[a,b,c,d],z:(a[2]+b[2]+c[2]+d[2])/4,nz}});
+ polys.filter(x=>x.nz>0).sort((x,y)=>y.z-x.z).forEach(x=>{
+  DX.beginPath();DX.moveTo(x.p[0][0],x.p[0][1]);for(let k=1;k<4;k++)DX.lineTo(x.p[k][0],x.p[k][1]);DX.closePath();
+  const lit=Math.max(.18,Math.min(.9,.35+Math.abs(x.nz)/9000));
+  DX.fillStyle=`rgba(${Math.round(190*lit)},${Math.round(160*lit)},${Math.round(105*lit)},1)`;DX.fill();
+  DX.strokeStyle='#3a2f1d';DX.lineWidth=1;DX.stroke();
+  const mid=[(x.p[0][0]+x.p[2][0])/2,(x.p[0][1]+x.p[2][1])/2];
+  DX.fillStyle='#1b150d';DX.font=`${Math.round(16*scale)}px monospace`;DX.textAlign='center';DX.textBaseline='middle';
+  DX.fillText(String(label(x.i)),mid[0],mid[1]);
+ });
+}
+function showDice(ev){
+ const rec=S.save.dice_results.find(r=>r.event_id===ev);
+ if(!rec)throw new Error('无落库骰值记录，演出不生成骰点');   // 只读，不生成／改写骰值
+ const tens=Math.floor(rec['骰值']/10)*10,ones=rec['骰值']%10;
+ document.getElementById('dice').classList.add('on');
+ document.getElementById('drr').textContent=`= ${rec['骰值']} / ${rec["S'"]} · ${rec['档位']}`;
+ const T=FAST?2100:4900,t0=performance.now(),shaken=Math.random()*100;
+ cancelAnimationFrame(diceTimer);
+ const frame=now=>{
+  const t=now-t0,p=Math.min(1,t/T);
+  DX.clearRect(0,0,600,420);
+  let a1,a2,sc=1,jump=0;
+  if(p<.27){a1=[p*90+shaken,p*70,p*40];a2=[p*80,p*95,p*60];jump=Math.sin(p*60)*3}
+  else if(p<.64){const q=(p-.27)/.37;a1=[q*7+shaken,q*5,q*2];a2=[q*6,q*8,q*3];jump=-Math.sin(q*Math.PI)*90+Math.sin(q*Math.PI*3)*10*(1-q);sc=1+Math.sin(q*Math.PI)*.12}
+  else {const q=(p-.64)/.36;a1=[7+shaken,5,2];a2=[6,8,3];sc=1+q*.04}
+  drawDie(190,205+jump,sc*.72,a1,i=>i===0?'00':String(i*10).padStart(2,'0'));
+  drawDie(410,205+jump,sc*.72,a2,i=>String(i));
+  if(p<1&&document.getElementById('dice').classList.contains('on'))diceTimer=requestAnimationFrame(frame);
+  else {beep(180,.35);document.getElementById('drr').textContent+=`　十位 ${tens===0?'00':tens} + 个位 ${ones}`;
+        setTimeout(()=>{document.getElementById('dice').classList.remove('on')},FAST?500:1000)}
+ };
+ diceTimer=requestAnimationFrame(frame);
+}
+document.getElementById('dice').onclick=()=>{cancelAnimationFrame(diceTimer);document.getElementById('dice').classList.remove('on')};
+
+/* ---- 六步编排（提交意图 → 验证 → 规则引擎 → 事务 → 叙事 → 回执） ---- */
+function submitPick(me,i){
+ if(!S||S.ended||ROLLING)return;
+ if(S.picks[me]!==undefined)return;                 // 本轮不可改；每人选项各自落定
+ const pick=i;
+ S.picks[me]=pick;save();render();
+ if(MODE==='room'){roomPublish({k:'intent',seq:S.seq,by:i,pick:pick});roomStatus(`✓ ${S.p[i].name} 已落定自己的行动`,'ok')}
+ const both=S.picks[0]!==undefined&&S.picks[1]!==undefined;
+ if(both&&MODE!=='room')settleLocal();
+ else if(both&&MODE==='room'&&lead()===ROOM.me)settleRoom();
+}
+function settleLocal(){
+ ROLLING=true;const op=rollAndCommit(S.picks,true);ROLLING=false;
+ S.picks={};render();if(op)showDice(op.event_id);
+ queueCine('检定','第 '+S.seq+' 轮',SAFE_TEXT);
+}
+function settleRoom(){
+ ROLLING=true;const op=rollAndCommit(S.picks,true);ROLLING=false;
+ if(op){S.picks={};roomPublish(pub(op));render();showDice(op.event_id)}
+}
+
+/* ---- 房间同步：公共 MQTT over WSS + 6 位房号 ---- */
+function mqLen(n){const o=[];do{let d=n%128;n=Math.floor(n/128);if(n>0)d|=0x80;o.push(d)}while(n>0);return o}
+function mqStr(s){const b=new TextEncoder().encode(s);return [b.length>>8,b.length&255,...b]}
+function mqPkt(t,b){return new Uint8Array([t,...mqLen(b.length),...b])}
+function mqU16(n){return [n>>8,n&255]}
+function mqReadStr(b,p){const n=(b[p]<<8)|b[p+1];let s='';for(let i=0;i<n;i++)s+=String.fromCharCode(b[p+2+i]);return{s,next:p+2+n}}
+function mqVarLen(b,p){let m=1,v=0,d;do{d=b[p++];v+=(d&127)*m;m*=128}while(d&128);return{v,p}}
+function roomTopic(){return VER+ROOM.code}
+function roomPublish(o){
+ if(!ROOM.open||!ROOM.ws||ROOM.ws.readyState!==1)return false;
+ const m=Object.assign({room:ROOM.code,from:ROOM.me,cid:ROOM.cid},pub(o));  // 所有中转载荷统一过滤
+ let payload;try{payload=new TextEncoder().encode(JSON.stringify(m))}catch(e){return false}
+ try{ROOM.ws.send(mqPkt(0x30,[...mqStr(roomTopic()),...payload]).buffer);return true}catch(e){return false}
+}
+function roomHandle(b){
+ ROOM.buf.push(...b);const B=ROOM.buf;let p=0;
+ while(p<B.length){
+  if(B.length-p<2)break;const {v:len,q}=mqVarLen(B,p+1);if(B.length-q<len)break;
+  const pkt=B.slice(p,q+len);p=q+len;
+  if(pkt[0]>>4===3){const {s:t,next}=mqReadStr(pkt,1);if(t===roomTopic()){
+    const str=new TextDecoder().decode(pkt.slice(next));
+    try{roomMessage(JSON.parse(str))}catch(e){}
+  }}
+ }
+ ROOM.buf=B.slice(p);
+}
+function roomMessage(m){
+ if(!m||m.room!==ROOM.code||m.cid===ROOM.cid||m.from===ROOM.me)return;
+ if(m.k==='hello'){
+  if(ROOM.me===0&&!S){newGame(m.names,'room',0);roomPublish({k:'hello',names:S.names});ROOM.peer=true;roomStatus('✓ 对方已加入 · 两人各自落定','ok')}
+  else if(ROOM.me===1&&!S){newGame(m.names,'room',1);roomPublish({k:'ready'});ROOM.peer=true;roomStatus('✓ 双方就位 · 两人各自落定','ok')}
+  else roomPublish({k:'ready'});
+ }else if(m.k==='join'||m.k==='ready'){
+  ROOM.peer=true;roomStatus('✓ 双方就位 · 两人各自落定','ok');if(ROOM.me===0&&S)roomPublish({k:'hello',names:S.names});roomPublish({k:'resend',seq:S?S.seq:0});
+ }else if(m.k==='intent'){
+  const by=m.by,seq=m.seq;
+  if(seq<S.seq){roomPublish({k:'iack',seq,by});return}
+  if(seq>S.seq){roomPublish({k:'sync',seq:S.seq});return}
+  if(S.picks[by]===undefined){S.picks[by]=m.pick;save();render();roomPublish({k:'iack',seq,by});
+   roomStatus(`✓ ${S.p[by].name} 已落定自己的行动`,'ok');
+   if(S.picks[0]!==undefined&&S.picks[1]!==undefined&&lead()===ROOM.me)settleRoom();}
+ }else if(m.k==='op'){
+  const seq=m.seq;
+  if(seq<S.seq){roomPublish({k:'ack',seq});return}
+  if(seq>S.seq){roomPublish({k:'sync',seq:S.seq});return}
+  const key=m.event_id+'|'+m['载荷哈希'];
+  if(S.ver.idem_log[key]){roomPublish({k:'ack',seq});return}             // 幂等：同 ID 同载荷复用
+  applyRemoteOp(m);
+  S.ver.idem_log[key]=true;
+  roomPublish({k:'ack',seq});roomStatus(`✓ 第 ${seq} 轮已自动同步 · 各自落定下一轮`,'ok');
+ }else if(m.k==='resend'||m.k==='sync'){roomResend(m.seq||0)}
+}
+function applyRemoteOp(m){
+ // 另一台只读应用：不重算骰子、不自行推进线索状态、不重复结算同一事件
+ const sp=m.snapshot;
+ S.plot=sp.plot;S.rel=sp.rel;S.revision=sp.revision;S.seq=sp.seq;
+ S.p.forEach((x,i)=>{if(sp.p[i]){x.hp=sp.p[i].hp;x.wil=sp.p[i].wil;x.dead_state=sp.p[i].dead_state;x.sc=sp.p[i].sc}});
+ for(const k in sp.clue)if(S.clue[k]&&S.clue[k].visible_to==='双人')S.clue[k].state=sp.clue[k].state;
+ S.save.choices=sp.save.choices;S.save.items_and_clues=sp.save.items_and_clues;
+ if(m.dice&&!S.save.dice_results.find(r=>r.event_id===m.event_id))S.save.dice_results.push(m.dice); // 应用已提交结果，不重算
+ const rec=S.save.dice_results.find(r=>r.event_id===m.event_id);
+ if(rec)showDice(rec.event_id);
+ S.picks={};S.notice='';verLog(m.event_id,m['载荷哈希']);
+ if(sp.plot.ending_lock){S.ended=true;queueCine('终局',sp.plot.ending_lock,endingText(sp.plot.ending_lock))}
+ save();render();
+}
+function roomResend(from){
+ const keys=Object.keys(ROOM.ops).map(Number).filter(n=>n>from);              // 按 sequence 对齐补齐漏轮
+ keys.forEach((n,i)=>setTimeout(()=>{if(ROOM.on)roomPublish(ROOM.ops[n])},i*140));
+ if(!keys.length)roomPublish({k:'noop',seq:S?S.seq:0});
+}
+function roomStatus(msg,kind){ROOM.status=msg;ROOM.err=kind||'';if(MODE==='room')render()}
+function roomConnect(){
+ const url=BROKERS[ROOM.retry%BROKERS.length];
+ try{ROOM.ws=new WebSocket(url,'mqtt')}catch(e){roomFail();return}
+ ROOM.ws.binaryType='arraybuffer';
+ ROOM.ws.onopen=()=>{
+  ROOM.open=true;const cid='zl'+Math.random().toString(36).slice(2,10);
+  const body=[0,4,...mqStr('MQTT'),4,2,0,60,...mqStr(cid)];
+  ROOM.ws.send(mqPkt(0x10,body).buffer);
+ };
+ ROOM.ws.onmessage=e=>{
+  const b=new Uint8Array(e.data);
+  if(b[0]>>4===2&&b[0]===0x20){
+   ROOM.cid='zl'+Math.random().toString(36).slice(2,10);
+   ROOM.ws.send(mqPkt(0x82,[...mqU16(1),...mqStr(roomTopic()),0]).buffer);
+   roomStatus('已连上中转 · 正在找对方…','');
+   if(ROOM.me===0){if(S)roomPublish({k:'hello',names:S.names})}else roomPublish({k:'join'});
+   if(S)setTimeout(()=>{if(ROOM.on)roomPublish({k:'sync',seq:S.seq})},700);   // 断线补齐漏轮
+   ROOM.ping=setInterval(()=>{if(ROOM.ws&&ROOM.ws.readyState===1)ROOM.ws.send(mqPkt(0xc0,[0]).buffer)},25000);
+  }else roomHandle(b);
+ };
+ ROOM.ws.onerror=()=>{};
+ ROOM.ws.onclose=()=>{ROOM.open=false;clearInterval(ROOM.ping);if(ROOM.on)roomFail()};
+}
+function roomFail(){
+ ROOM.retry++;if(ROOM.retry>3){roomStatus('连不上中转服务，可退出后改用「接力码」模式。','warn');return}
+ roomStatus('中转重连中…'+ROOM.retry,'');setTimeout(roomConnect,900);
+}
+function roomStart(me,code){
+ MODE='room';ROOM.on=true;ROOM.me=me;ROOM.code=code;ROOM.retry=0;
+ try{localStorage.setItem('zljsq_room',code)}catch(e){}
+ if(me===0&&!S)newGame(null,'room',0);
+ roomStatus('正在连接…','');roomConnect();render();
+}
+function roomCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<6;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
+
+/* ---- 接力码兜底（离线；同样过滤私密线索与转述记录） ---- */
+function exportCode(){
+ if(!S)return '';
+ const o=pub({k:'op',seq:S.seq,revision:S.revision,event_id:evId(),'载荷哈希':hsh(evId()+'|'+S.seq),snapshot:pubSnapshot()});
+ const s=JSON.stringify(o);const b=btoa(unescape(encodeURIComponent(s)));
+ return 'ZL1.'+b+'.'+hsh(b);
+}
+function importCode(str){
+ try{const m=/^ZL1\.([A-Za-z0-9+/=]+)\.([0-9a-f]{8})$/.exec(str.trim());if(!m)return '码格式不对';
+  if(hsh(m[1])!==m[2])return '校验没过，请整段重新复制';
+  const o=JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+  const key=o.event_id+'|'+o['载荷哈希'];if(S.ver.idem_log[key])return '这一轮已同步过，未重复结算';
+  if(o.seq!==S.seq)return '序号对不上：请按轮次顺序导入';
+  S.ver.idem_log[key]=true;applyRemoteOp(o);return '导入并同步成功';
+ }catch(e){return '码不完整，请整段复制'}
+}
+
+/* ---- 私密线索：本地专属行动 + 告知／隐瞒／先查证三分支（转述记录不广播） ---- */
+function privateAction(k){
+ const me=seat(),want=k==='L201'?'PC-A':'PC-B';
+ if(sideOf(me)!==want)return;
+ const c=S.clue[k];if(c.state==='未发现'){c.state='已发现';S.save.items_and_clues.push({seq:S.seq,clue:k,private:true})}
+ else{const i=STATE_ORDER.indexOf(c.state);c.state=STATE_ORDER[Math.min(i+1,4)]}
+ S.rel.怀疑=Math.max(0,S.rel.怀疑-1);save();render();renderBook();
+}
+function relayChoice(k,how){
+ // 转述记录只留本机；不进任何中转载荷（roomPublish 的 pub() 已统一剔除）
+ S.relay=S.relay||[];S.relay.push(k+' · '+how+'（仅本机记录）');
+ if(how==='告知')S.rel.信任=Math.min(100,S.rel.信任+2);
+ if(how==='隐瞒')S.rel.怀疑=Math.min(100,S.rel.怀疑+2);
+ if(how==='先查证')S.rel.依赖=Math.max(0,S.rel.依赖-2);
+ save();render();renderBook();
+}
+
+/* ---- 渲染 ---- */
+function newGame(names,mode,me){
+ S=newState(names||null);S.mode=mode;save();
+ MODE=mode||'local';
+ if(mode==='room'){ROOM.me=me}
+ queueCine('开场','枕流居 · 民国二十四年秋','浙西山乡「枕流居」老宅改作客寓，重开二十年前中断的「封箱戏」；夜半戏台自响、更鼓错点、纸灯多数一盏，而宅院里只有一套人为旧例在照时刻走位。');
+ beep(196,.5);render();
+}
+function render(){
+ if(!S){renderHome();return}
+ const me=seat(),c=chapter(),both=S.picks[0]!==undefined&&S.picks[1]!==undefined;
+ const isLead=(MODE!=='room')||lead()===ROOM.me;
+ let h='';
+ h+=`<div class="card"><div class="sec-t">状 态</div><div class="status">${S.plot.ch} · ${c.name} · ${S.plot.t}　|　更鼓 ${S.plot.drum_beat} 点 · 纸灯 ${S.plot.paper_lamp} 盏　|　rev ${S.revision} · seq ${S.seq} · 本轮主导 ${sideOf(lead())}</div>`;
+ h+='<div class="bars">';
+ for(let i=0;i<2;i++){const p=S.p[i];h+=`<div class="bar">${esc(p.name)}（${sideOf(i)}）· ${SCENES[p.sc]||p.sc}<br>体魄 ${p.hp}/10 · 意志 ${p.wil}/10 · ${p.dead_state}<div class="track"><div class="fill" style="width:${p.hp*10}%"></div></div><div class="track"><div class="fill" style="width:${p.wil*10}%"></div></div><div class="attrs">${Object.entries(p.attr).map(([k,v])=>`<span>${k}</span><b>${v}</b>`).join('　')}</div>硬资源：${Object.keys(p.res).join('／')}</div>`}
+ h+='</div>';
+ h+=`<div class="status">信任 ${S.rel.信任} · 依赖 ${S.rel.依赖} · 怀疑 ${S.rel.怀疑} · 共鸣 ${S.rel.共鸣}　|　<span id="fb">${esc(S.notice||'')}</span></div></div>`;
+ h+=`<div class="card"><div class="sec-t">第 ${S.seq+1} 轮 · ${c.name}</div><div class="scene">${esc(c.intro)}</div>`;
+ h+=`<div class="note">${MODE==='room'?(ROOM.peer?'✓ 双方就位':'正在找对方…')+' · '+(isLead?'本轮由你跑规则引擎并广播结算':'本轮只读应用对方结算，不重算骰子'):'两人各落定自己的选择，齐了自动掷骰；谁都不替谁拍板。'}</div>`;
+ h+='<div class="sites">';
+ c.sites.forEach((s,i)=>{
+  const mine=S.picks[me]===i,other=S.picks[1-me]===i,dis=S.picks[me]!==undefined;
+  h+=`<div class="site ${mine?'on':''} ${dis?'done':''}" data-site="${i}" onclick="submitPick(${me},${i})"><b>${esc(s[1])}</b><small>${SCENES[s[0]]||s[0]} · ${s[2]} · ${s[3]}</small>${mine?'<small>✓ 你已落定</small>':''}${other?'<small>✓ 对方已落定</small>':''}</div>`;
+ });
+ h+='</div>';
+ if(both)h+='<div class="note">两人均已落定 · '+(isLead?'结算中…':'等待本轮主导方广播结算…')+'</div>';
+ h+=`<div class="hr"></div><div class="status">${esc(SAFE_TEXT)}</div></div>`;
+ /* 私密线索定向：按席位本地渲染 */
+ const myPriv=sideOf(me)==='PC-A'?'L201':'L231';
+ h+=`<div class="card"><div class="sec-t">私 密 线 索（仅本机可见）</div>`;
+ h+=`<div class="clue private"><span class="cid">${myPriv}</span> ${CLUES[myPriv][0]} · <span class="st">${S.clue[myPriv].state}</span><br>真实含义：${CLUES[myPriv][3]}</div>`;
+ h+=`<div class="row"><button class="btn ghost" onclick="privateAction('${myPriv}')">专属行动 / 查证</button></div>`;
+ h+=`<div class="row"><button class="btn ghost" onclick="relayChoice('${myPriv}','告知')">告知</button><button class="btn ghost" onclick="relayChoice('${myPriv}','隐瞒')">隐瞒</button><button class="btn ghost" onclick="relayChoice('${myPriv}','先查证')">先查证</button></div>`;
+ h+='<div class="note">告知／隐瞒／先查证三分支只写本机；转述记录不进中转载荷。</div></div>';
+ h+='<div class="card"><div class="sec-t">线 索 册</div>';
+ for(const k in S.clue){const v=S.clue[k].visible_to;if(v!=='双人'&&v!=='仅 '+sideOf(me))continue;
+  h+=`<div class="clue ${v!=='双人'?'private':''}"><span class="cid">${k}</span> ${CLUES[k][0]} · <span class="st">${S.clue[k].state}</span> · 依赖 ${CLUES[k][2]}　<small>${v}</small></div>`}
+ h+='</div>';
+ h+='<div class="card"><div class="sec-t">叙 事 与 记 录</div><div class="log">';
+ for(const x of S.save.choices.slice(-8))h+=`<div>第 ${x.seq} 轮 · <b>${esc(x.site)}</b> · ${x.tier}（${x.rr}）</div>`;
+ h+='</div><div class="note">记录本在侧栏，自动记关键事项；点顶部「记录本」展开。</div></div>';
+ /* 房间 / 接力码 栏 */
+ h+='<div class="card"><div class="sec-t">联 机</div>';
+ if(MODE==='room'){
+  h+=`<div class="roomcode">${ROOM.code}</div><div class="roomstat ${ROOM.err==='warn'?'warn':''}">${esc(ROOM.status)}</div>`;
+  h+='<div class="note">A 把 6 位房号发给 B，B 输入房号加入。每轮自动同步；连不上中转时退出改用接力码。</div>';
+  h+='<button class="btn ghost" onclick="roomLeave()">退出房间</button>';
+ }else if(MODE==='link'){
+  h+='<div class="note">结算后复制下方回传码发给对方；对方在「导入对方发来的码」粘贴导入。</div>';
+  h+=`<textarea class="copybox" id="exp" readonly>${esc(exportCode())}</textarea>`;
+  h+='<button class="btn" onclick="copyExp()">复制回传码</button>';
+  h+='<textarea class="copybox" id="imp" placeholder="粘贴对方发来的码"></textarea>';
+  h+='<button class="btn" onclick="doImport()">导入并同步</button>';
+ }else{
+  h+='<div class="note">单设备轮流：切换 A／B 各落定一处。异地请回首页用房间或接力码。</div>';
+  h+=`<button class="btn ghost" onclick="S.turn=1-S.turn;save();render()">切换调查员（当前 ${sideOf(S.turn)}）</button>`;
+ }
+ h+='<button class="btn ghost" onclick="toHome()">回首页</button></div>';
+ if(S.ended)h+=`<div class="card"><div class="sec-t">终 局</div><div class="scene">${esc(endingText(S.plot.ending_lock))}</div><div class="note">${S.plot.ending_lock} · 完整收束，不出现无法继续。</div></div>`;
+ document.getElementById('stage').innerHTML=h;
+ if(BOOK)renderBook();
+}
+function renderHome(){
+ const old=load();
+ let h=`<div class="card"><div class="sec-t">枕 流 居 · 封 箱 戏</div><div class="scene">民国二十四年秋，浙西山乡老宅改作客寓。重开二十年前中断的「封箱戏」，夜半戏台自响、更鼓错点、纸灯多数一盏——宅院里只有一套人为旧例在照时刻走位。</div><div class="note">PC-A 许砚舟：二十年前被连夜送过山门的那一房幼子本人，族谱「早殇」即注销其本人；入契匣那半的契尾花押正是他家旧押，随身半张只留裁痕。<br>PC-B 温九龄：顶名立押者之子。两人互不知情。</div></div>`;
+ h+=`<div class="card"><div class="sec-t">开 局</div><input id="na" value="许砚舟" maxlength="12"><input id="nb" value="温九龄" maxlength="12">`;
+ h+='<button class="btn primary" onclick="startLocal()">同机轮流开始</button>';
+ h+='<button class="btn" onclick="startLink()">两台手机接力码（离线兜底）</button>';
+ h+='<button class="btn" onclick="startRoom(0)">创建房间（我是 A）</button>';
+ h+=`<textarea class="copybox" id="rc" placeholder="我是 B：粘贴 A 发来的 6 位房号"></textarea>`;
+ h+='<button class="btn" onclick="joinRoom()">加入房间</button>';
+ if(old)h+='<button class="btn ghost" onclick="resume()">继续上次调查</button>';
+ h+='<div class="note">试玩轨：静态托管，叙事降级（预设安全文本）。真实资源未产出，完整战役内容待部署成功后下一轮加载。</div></div>';
+ document.getElementById('stage').innerHTML=h;
+}
+function names(){const a=document.getElementById('na'),b=document.getElementById('nb');return [a&&a.value.trim()||'许砚舟',b&&b.value.trim()||'温九龄']}
+function startLocal(){newGame(names(),'local',0)}
+function startLink(){newGame(names(),'link',0)}
+function startRoom(me){newGame(names(),'room',0);roomStart(me,roomCode())}
+function joinRoom(){const c=(document.getElementById('rc').value||'').trim().toUpperCase();if(!/^[A-Z2-9]{6}$/.test(c)){alert('房号是 6 位字母数字，请整段复制');return}newGame(null,'room',1);roomStart(1,c)}
+function roomLeave(){ROOM.on=false;if(ROOM.ws)try{ROOM.ws.close()}catch(e){}try{localStorage.removeItem('zljsq_room')}catch(e){}MODE='local';S=null;render()}
+function toHome(){MODE='local';render()}
+function resume(){S=load();MODE=S.mode||'local';if(MODE==='room'){let c='';try{c=localStorage.getItem('zljsq_room')||''}catch(e){}roomStart(1,c||roomCode())}render()}
+function copyExp(){const t=document.getElementById('exp');t.select();try{document.execCommand('copy');alert('已复制回传码，发给对方即可')}catch(e){alert('请长按框内全选复制')}}
+function doImport(){const r=importCode(document.getElementById('imp').value);alert(r);if(r==='导入并同步成功')render()}
+document.addEventListener('click',e=>{if(CINE.active&&e.target.closest&&e.target.closest('#cine'))return});
+renderHome();
+</script>
+</body>
+</html>
